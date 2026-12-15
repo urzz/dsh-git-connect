@@ -33,7 +33,7 @@
 - 独立 bundle 可以使用根入口或 lib 入口，本项目采用 src + lib。无需迁入 Harness monorepo，也无需仅为目录规范更换构建工具。
 - `dsh.bundle.patch`、`exports["./client"]`、`dsh.client` 及客户端 ModuleLoader lazy factory 已存在。客户端配置页使用 configForms 的快照、订阅、revision 和 mutate；样式带 effect 清理。
 - 保留提交 lib 产物的 Git 安装方式，不增加安装期 prepare 或构建授权。源码不带产物的 Git 分发才需要另一套构建安排。
-- 保留 DSH peer 兼容范围；发布教程允许它作为 engines.dsh 的回退，无需重复声明。
+- DSH 兼容范围现已按下方 rc.2 适配记录更新，同时显式声明 `engines.dsh` 和 optional peer。
 - 支持 npm registry、Git 和 tarball 分发：已移除 private:true，publishConfig 指向公开 npm registry；prepack 在打包和发布前执行构建与检查，保留预构建产物和无安装期 prepare 的方式。
 
 ## GitHub / Gitea Pull Requests（2026-11-10）
@@ -51,3 +51,13 @@
 构建、类型检查和 15 项测试通过。新增配置测试分别覆盖 GitHub/Gitea：注册时空 Token、保存后首次调用、再次更换 Token/地址/超时/分页、清空 Token，以及只注册一次工具。现有配置页测试覆盖保存、revision、外部快照刷新与失败保留草稿；工作流测试覆盖路由、参数、权限错误与取消；打包测试检查入口、图标和声明文件均随 Git 源码分发。
 
 测试模拟 volatile 引用与 HTTP，没有安装插件、修改 profile 或执行 GUI 端到端升级验证。当前运行环境仍使用原已安装版本；新代码需由用户更新插件后加载。
+
+## DSH 0.3.0-rc.2 适配（2026-12-15）
+
+`engines.dsh` 和 optional `@deepseek-ai/dsh-tools` peer 统一声明 `>=0.3.0-rc.2`，不设上限；不再兼容 0.2。开发依赖固定 tools/connection `0.3.0-rc.2` 与 Cordis `4.2.0`，Schemastery 对齐宿主的 `~3.20.0`。现有源码可直接使用新版 SDK，构建产物无变化。
+
+新增集成测试使用真实 rc.2 `ToolsService`、`ConnectionAuthentication` 和 `HostConnectionService`，仅模拟 prompt 服务、root registry 存储、工作区 origin 及上游业务服务。覆盖 `git_host` 注册、工具 scope 限制、插件卸载后工具与精确 Fetch 路由注销、再次加载无重复贡献，以及 Host/Origin/跨站拒绝、未认证 401、非 owner 403、方法和路径精确匹配。GitHub/Gitea 自动识别请求仅访问 loopback HTTP 模拟服务；现有配置、客户端、PR 和 Actions 测试继续使用模拟数据。
+
+验证命令为 `pnpm install --frozen-lockfile`、`pnpm build`、`pnpm check` 和 `npm pack --pack-destination <专属临时目录>`，全部在指定 Node 26.13.1 PATH 与隔离临时 `DSH_HOME` 下执行。共 149 项测试；打包生命周期再次运行构建和检查。发布清单仅含运行入口、声明、patch、locale、图标及 README/manifest，不包含测试凭据、配置、缓存或测试文件。
+
+边界：没有修改 DSH、真实配置或安装目录，没有调用真实 GitHub/Gitea；未执行完整 DSH profile 启动、WebServer 网络入口、真实浏览器 UI 或真实业务权限端到端验证。后续独立集成应部署临时 tarball 验证这些环节；高于 rc.2 的宿主版本尚未测试。

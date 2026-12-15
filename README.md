@@ -165,4 +165,4 @@ The API contract was checked against [Gitea 1.25 handlers](https://github.com/go
 
 ## DSH compatibility
 
-The `@deepseek-ai/dsh-tools` peer dependency declares `^0.2.0-rc.2`: DSH 0.2 releases starting at 0.2.0-rc.2 are supported, including 0.2.1-rc.2. DSH's compatibility checker includes prereleases when evaluating this range. Versions before that minimum and the 0.3 series (including its prereleases) are outside the declared range.
+Requires DSH 0.3.0-rc.2 or later. Both `engines.dsh` and the optional `@deepseek-ai/dsh-tools` peer declare `>=0.3.0-rc.2`, without an upper bound. Development and local integration are verified against DSH 0.3.0-rc.2 and Cordis 4.2.0; later versions have not been verified. DSH 0.2 is no longer supported.

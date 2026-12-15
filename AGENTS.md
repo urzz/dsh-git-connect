@@ -65,7 +65,7 @@ GitHub 直接安装 `github:urzz/dsh-git-connect` 使用根 manifest 和已提�
 
 ## 兼容性与包契约
 
-- `@deepseek-ai/dsh-tools` 同时作为 runtime peer 和显式开发依赖，范围保持 `^0.2.0-rc.2`；`pnpm-lock.yaml` 锁定开发安装版本。不要随宿主升级将兼容范围改成其精确版本；插件使用更新 API 或 DSH 有破坏性变更时再重新评估范围。
+- `engines.dsh` 与 optional runtime peer `@deepseek-ai/dsh-tools` 统一使用 `>=0.3.0-rc.2`，不设上限、不保留旧版兼容。开发依赖固定 `@deepseek-ai/dsh-tools@0.3.0-rc.2`、`@deepseek-ai/dsh-client-connection@0.3.0-rc.2` 和 `@deepseek-ai/cordis@4.2.0`；`pnpm-lock.yaml` 锁定开发安装版本。后续宿主版本需独立验证。
 - 本项目是独立 bundle，无需迁入 Harness monorepo。`main`、条件 `exports` 和 `files` 必须与实际产物保持一致。
 - `dsh.bundle.patch` 指向 `cordis.patch.yml`；客户端扫描使用 `exports["./client"]` 和 `dsh.client`；图标通过 `icon` 暴露。
 - `defineTool` 通过 `InferArgs` 从参数 schema 推导 execute 参数类型；`output.schema` 描述 execute 的结构化 JSON，render 只负责可读呈现。
