@@ -39,7 +39,11 @@ test('Git-source package contains every declared entry without running a build',
       assert.ok(packedFiles.has(file.replace(/^\.\//, '')), `Git-source package is missing ${file}`);
     }
     assert.ok(packedFiles.has(manifest.icon.replace(/^\.\//, '')), 'declared icon must be shipped');
-    assert.equal(manifest.devDependencies['@deepseek-ai/dsh-tools'], manifest.peerDependencies['@deepseek-ai/dsh-tools']);
+    assert.equal(manifest.engines.dsh, '>=0.3.0-rc.2');
+    assert.equal(manifest.peerDependencies['@deepseek-ai/dsh-tools'], manifest.engines.dsh);
+    assert.equal(manifest.peerDependenciesMeta['@deepseek-ai/dsh-tools'].optional, true);
+    assert.equal(manifest.devDependencies['@deepseek-ai/dsh-tools'], '0.3.0-rc.2');
+    assert.equal(manifest.devDependencies['@deepseek-ai/cordis'], '4.2.0');
     assert.equal(manifest.exports['./src/*'], undefined, 'unpublished sources must not be exported');
   } finally {
     assert.equal(path.dirname(directory), path.resolve(tmpdir()));
