@@ -16,9 +16,11 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      # Set PATH before the pnpm installer runs its lifecycle scripts.
+      - uses: actions/setup-node@v4
         with:
-          version: 10.34.9
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -40,6 +42,10 @@ jobs:
           NODE
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build and check
+        run: pnpm build && pnpm check
+      - name: Check npm package lifecycle
+        run: npm pack --dry-run
       - name: Publish package
         # prepack builds and checks the package before uploading.
         run: npm publish --access public --provenance --tag "${{ steps.version.outputs.dist_tag }}"
