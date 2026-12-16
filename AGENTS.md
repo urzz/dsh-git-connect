@@ -11,7 +11,7 @@
 实现入口为 `src/index.ts` 和 `src/client/index.ts`，使用单次 TypeScript 编译生成一套 `lib/` 产物：
 
 ```bash
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm build
 pnpm check
 ```
@@ -19,6 +19,9 @@ pnpm check
 - `pnpm build` 生成 `lib/index.js`、`lib/client/index.js` 和 `lib/types/**/*.d.ts`，随源码变更一起提交。
 - `pnpm check` 执行类型检查和测试；也可按需分别运行 `pnpm typecheck`、`pnpm test`。
 - 测试直接导入 `lib/` 入口，源码修改后先构建再测试。
+- 根 `package.json` 的 `packageManager` 是 pnpm 版本的唯一来源（`pnpm@12.29.0`）；`pnpm-workspace.yaml` 显式设置 `minimumReleaseAge: 0`。升级包管理器后生成并审查锁文件，避免无关依赖版本漂移。
+- `.github/workflows/ci.yml` 对 PR 和 main push 使用只读权限。CI 与发布工作流均先设置 Node 24，再由 `pnpm/action-setup@v4` 读取 `packageManager`，最后启用 pnpm 缓存；前置 Node 步骤确保安装器生命周期脚本使用兼容的 PATH。
+- CI 与发布均执行冻结安装（禁用依赖安装脚本）、先构建再完整检查、`npm pack --dry-run`；打包保留 `prepack` 的构建和检查，不使用跳过生命周期的方式替代发布验证。
 - 打包测试只复制 Git 已跟踪及未忽略的候选文件，在临时目录通过 `npm pack --dry-run --ignore-scripts` 检查发布清单，不安装依赖、不执行生命周期脚本，避免本地忽略的构建产物掩盖缺失文件。
 
 ## 打包与发布
@@ -58,7 +61,7 @@ git push origin v0.0.13
 需要手动发布时，使用有包发布权限的 npm 账号执行 `npm login --registry=https://registry.npmjs.org/`，再执行 `npm publish`。`pnpm publish` 使用相同生命周期。只需生成本地 tarball 时运行：
 
 ```bash
-pnpm pack
+npm pack
 ```
 
 GitHub 直接安装 `github:urzz/dsh-git-connect` 使用根 manifest 和已提交的构建产物，不依赖安装期生命周期脚本。保持这一方式，不增加 `prepare`，不引入根 JavaScript 别名或独立 `.release/` 包。源码不携带构建产物的 Git 分发才需要自包含 `prepare` 和用户构建授权，参见[官方发布指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)。
